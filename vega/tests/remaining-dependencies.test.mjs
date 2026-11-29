@@ -6,7 +6,7 @@ import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-import {secureArgparseCompat} from '../scripts/secure-argparse-compat.mjs';
+import {resolveLockedCompatPackage, secureArgparseCompat, secureRushstackCompat} from '../scripts/secure-argparse-compat.mjs';
 import {securePrettierBraces} from '../scripts/secure-prettier-braces.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -207,7 +207,12 @@ test('argparse compatibility repairs are repeatable and refuse changed implement
   }
 });
 
-test('Rushstack and API Extractor retain command parsing, help, and error exits', async () => {
+test('Rushstack retains command parsing, help, and error exits when locked', async t => {
+  assert.equal(secureRushstackCompat(), 0);
+  if (resolveLockedCompatPackage('@rushstack/ts-command-line') === undefined) {
+    t.skip('The locked tree has no Rushstack command-line dependency');
+    return;
+  }
   const {DynamicCommandLineParser, DynamicCommandLineAction} = require('@rushstack/ts-command-line');
   const setup = () => {
     const parser = new DynamicCommandLineParser({toolFilename: 'films', toolDescription: 'Review films'});
@@ -228,6 +233,13 @@ test('Rushstack and API Extractor retain command parsing, help, and error exits'
   assert.match(command.action.renderHelpText(), /--film TITLE/);
   await assert.rejects(setup().parser.executeWithoutErrorHandlingAsync(['review']), error => error.exitCode === 2 && /required/.test(error.message));
   await assert.rejects(setup().parser.executeWithoutErrorHandlingAsync(['review', '--film', 'Arrival', '--count', 'bad']), error => error.exitCode === 2 && /--count/.test(error.message));
+});
+
+test('API Extractor retains help and error exits when locked', t => {
+  if (resolveLockedCompatPackage('@microsoft/api-extractor') === undefined) {
+    t.skip('The locked tree has no API Extractor dependency');
+    return;
+  }
   const bin = require.resolve('@microsoft/api-extractor/bin/api-extractor');
   for (const args of [['--help'], ['run', '--help']]) {
     const result = cli(bin, args);
