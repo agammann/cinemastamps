@@ -6,36 +6,51 @@ import {fileURLToPath} from 'node:url';
 
 const require = createRequire(import.meta.url);
 const bundles = [
-  {file: 'index.js', original: 'e64e063bfc2ecd44d431fda461fc1e67d1515b4163a1a1b08ba64ecde25cbf10',
-    patched: '9901e3de773293d1030dac1156abae222efceb09af0d408237994376c8904b35'},
-  {file: 'cli.js', original: 'dbd8bcb36f076aae76c323797adfd9cadfc3a4a097e637324465e800e786af9c',
-    patched: 'b9f92c7eb4bb38a9e8372dc8dd924673376b7d072e454bfda84686e23dcd2206'},
+  {
+    file: 'index.mjs',
+    original: 'efa4ff19afa80e7e5531273138ffe61dd0749d36c14a5299dfc742d5e2363171',
+    patched: '6242e02a06ad3d8f5d168f9823fc081b1394447cadb5a44f1d07a24b6ad12d39',
+    pattern: /var require_braces = __commonJS\(\{\n  "node_modules\/braces\/index\.js"\(exports, module\) \{[\s\S]*?\n  \}\n\}\);/g,
+    replacement: 'var require_braces = () => require("braces");',
+  },
+  {
+    file: 'bin/prettier.cjs',
+    original: '9fe2ddfe1e45b37300579ec494ae46e41432331682534e69c66515ac91161a63',
+    patched: '62044626bd321ca567b08c221dc9f2d1e16625d2bb0e72f568420e422b642fc5',
+    pattern: /  if \(shouldEnableExperimentalCli\(\)\) \{\n    return dynamicImport\("\.\.\/internal\/experimental-cli\.mjs"\)\.then\(\n[\s\S]*?\n  \}/g,
+    replacement: [
+      '  if (shouldEnableExperimentalCli()) {',
+      '    console.error("The experimental Prettier CLI is disabled until its glob implementation is reviewed for Vega.");',
+      '    process.exitCode = 1;',
+      '    return Promise.resolve();',
+      '  }',
+    ].join('\n'),
+  },
 ];
 const digest = content => createHash('sha256').update(content).digest('hex');
-const factory = /var require_braces = (__commonJS\d*)\(\{\n  "node_modules\/braces\/index\.js"\(exports2, module2\) \{[\s\S]*?\n  \}\n\}\);/g;
 
 export function securePrettierBraces(
   directory = path.dirname(require.resolve('prettier/package.json')),
 ) {
-  if (JSON.parse(readFileSync(path.join(directory, 'package.json'))).version !== '2.8.8') {
+  if (JSON.parse(readFileSync(path.join(directory, 'package.json'))).version !== '3.10.1') {
     throw new Error('Prettier changed; review the braces bridge before installing.');
   }
   const local = createRequire(path.join(directory, 'package.json'))('braces/package.json');
   if (local.name !== '@cinemastamps/braces' || local.version !== '3.0.3-cinemastamps.1') {
     throw new Error('Prettier requires the repository-local bounded braces implementation.');
   }
-  // Both library plugin discovery and CLI globbing embed a separate parser.
-  // Validate both bundles before writing either, including repeat installations.
+  // The Node library and default CLI share index.mjs. The experimental CLI
+  // uses a different glob engine, so the launcher rejects that opt-in.
+  // Validate both files before writing either, including repeat installations.
   const updates = bundles.map(bundle => {
     const target = path.join(directory, bundle.file);
     const content = readFileSync(target, 'utf8');
     const hash = digest(content);
     if (hash === bundle.patched) return {target, content, changed: false};
-    if (hash !== bundle.original || [...content.matchAll(factory)].length !== 1) {
+    if (hash !== bundle.original || [...content.matchAll(bundle.pattern)].length !== 1) {
       throw new Error(`Unrecognized Prettier bundle: ${bundle.file}`);
     }
-    const patched = content.replace(factory, (_, helper) =>
-      `var require_braces = ${helper}({\n  "node_modules/braces/index.js"(exports2, module2) {\n    module2.exports = require("braces");\n  }\n});`);
+    const patched = content.replace(bundle.pattern, bundle.replacement);
     if (digest(patched) !== bundle.patched) throw new Error(`Unexpected braces bridge output: ${bundle.file}`);
     return {target, content: patched, changed: true};
   });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -130,42 +130,42 @@ test('bounded braces preserves ordinary syntax, options, and real glob consumers
   assert.throws(() => require('fast-glob').sync(nested, {cwd: root}), unsafe);
 });
 
-test('both Prettier bundles share braces and installation refuses unknown bytes', () => {
+test('Prettier shares bounded braces and installation refuses unknown bytes', () => {
   const directory = path.dirname(require.resolve('prettier/package.json'));
   assert.equal(securePrettierBraces(), 0);
   const fixture = mkdtempSync(path.join(root, '.prettier-security-'));
   try {
-    writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({version: '2.8.8'}));
-    for (const file of ['index.js', 'cli.js']) {
-      const source = readFileSync(path.join(directory, file), 'utf8');
-      const factory = source.match(/"node_modules\/braces\/index\.js"\(exports2, module2\) \{\s*(module2.exports = require\("braces"\);)\s*\}/);
-      assert.ok(factory, `${file} must bridge its embedded parser`);
-      const module = {exports: {}};
-      vm.runInNewContext(`(function(module2, require) {${factory[1]}})(module, require)`, {module, require}, {timeout: 1000});
-      assert.equal(module.exports, braces);
-      writeFileSync(path.join(fixture, file), source);
-    }
+    const metadata = readFileSync(path.join(directory, 'package.json'), 'utf8');
+    const {bin} = JSON.parse(metadata);
+    const main = readFileSync(path.join(directory, 'index.mjs'), 'utf8');
+    const launcher = readFileSync(path.join(directory, bin), 'utf8');
+    const factory = main.match(/var require_braces = (\(\) => require\("braces"\));/);
+    assert.ok(factory, 'index.mjs must bridge its embedded parser');
+    assert.equal(vm.runInNewContext(`(${factory[1]})()`, {require}, {timeout: 1000}), braces);
+    writeFileSync(path.join(fixture, 'package.json'), metadata);
+    writeFileSync(path.join(fixture, 'index.mjs'), main);
+    mkdirSync(path.dirname(path.join(fixture, bin)), {recursive: true});
+    writeFileSync(path.join(fixture, bin), launcher);
     assert.equal(securePrettierBraces(fixture), 0);
-    const main = readFileSync(path.join(fixture, 'index.js'), 'utf8');
-    writeFileSync(path.join(fixture, 'cli.js'), readFileSync(path.join(fixture, 'cli.js'), 'utf8') + '\nchanged');
+    writeFileSync(path.join(fixture, bin), launcher + '\nchanged');
     assert.throws(() => securePrettierBraces(fixture), /Unrecognized Prettier bundle/);
-    assert.equal(readFileSync(path.join(fixture, 'index.js'), 'utf8'), main);
-    writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({version: '2.8.9'}));
+    assert.equal(readFileSync(path.join(fixture, 'index.mjs'), 'utf8'), main);
+    writeFileSync(path.join(fixture, 'package.json'), JSON.stringify({version: '3.10.2'}));
     assert.throws(() => securePrettierBraces(fixture), /Prettier changed/);
   } finally {
     rmSync(fixture, {recursive: true, force: true});
   }
 });
 
-test('Prettier library and CLI still format and discover brace globs', () => {
+test('Prettier library and CLI still format and discover brace globs', async () => {
   const prettier = require('prettier');
-  assert.equal(prettier.format('const film=1', {parser: 'typescript'}), 'const film = 1;\n');
-  assert.equal(prettier.getFileInfo.sync(path.join(root, 'src/App.tsx')).inferredParser, 'typescript');
+  assert.equal(await prettier.format('const film=1', {parser: 'typescript'}), 'const film = 1;\n');
+  assert.equal((await prettier.getFileInfo(path.join(root, 'src/App.tsx'))).inferredParser, 'typescript');
   const fixture = mkdtempSync(path.join(root, '.formatter-security-'));
   try {
     writeFileSync(path.join(fixture, 'film.ts'), 'const film = 1;\n');
     writeFileSync(path.join(fixture, 'tile.tsx'), 'const tile = <div />;\n');
-    const bin = require.resolve('prettier/bin-prettier.js');
+    const bin = require.resolve('prettier/bin/prettier.cjs');
     const result = cli(bin, ['--no-config', '--list-different', '*.{ts,tsx}'], {cwd: fixture});
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout, '');
@@ -175,6 +175,18 @@ test('Prettier library and CLI still format and discover brace globs', () => {
     assert.doesNotMatch(rejected.stderr, /Maximum call stack/);
   } finally {
     rmSync(fixture, {recursive: true, force: true});
+  }
+});
+
+test('the Prettier launcher refuses the experimental CLI opt-in', () => {
+  const bin = require.resolve('prettier/bin/prettier.cjs');
+  for (const result of [
+    cli(bin, ['--experimental-cli', '--version']),
+    cli(bin, ['--version'], {env: {...process.env, PRETTIER_EXPERIMENTAL_CLI: '1'}}),
+  ]) {
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /experimental Prettier CLI is disabled/);
+    assert.equal(result.stdout, '');
   }
 });
 
