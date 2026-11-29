@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {readFileSync, writeFileSync} from 'node:fs';
+import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -34,9 +34,33 @@ export function secureArgparseCompat(
   return 1;
 }
 
+export function resolveLockedCompatPackage(name) {
+  const {packages} = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  const location = `node_modules/${name}`;
+  const directory = fileURLToPath(new URL(`../${location}/`, import.meta.url));
+  const lockedLocations = Object.keys(packages).filter(
+    entry => entry === location || entry.endsWith(`/${location}`),
+  );
+  if (lockedLocations.length === 1 && lockedLocations[0] === location) {
+    return path.dirname(require.resolve(path.join(directory, 'package.json')));
+  }
+  if (lockedLocations.length || existsSync(directory)) {
+    throw new Error(`${name} installation differs from its supported locked layout.`);
+  }
+  // A package absent from this lock must not be supplied by another install.
+  try {
+    require.resolve(`${name}/package.json`);
+  } catch (error) {
+    if (error.code === 'MODULE_NOT_FOUND') return undefined;
+    throw error;
+  }
+  throw new Error(`Unexpected unlocked ${name} installation.`);
+}
+
 export function secureRushstackCompat(
-  directory = path.dirname(require.resolve('@rushstack/ts-command-line/package.json')),
+  directory = resolveLockedCompatPackage('@rushstack/ts-command-line'),
 ) {
+  if (directory === undefined) return 0;
   if (JSON.parse(readFileSync(path.join(directory, 'package.json'))).version !== '4.22.0') {
     throw new Error('Rushstack changed; review its argparse compatibility bridge.');
   }
