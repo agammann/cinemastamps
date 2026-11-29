@@ -34,8 +34,10 @@ verification; 8.0.7 handles that input while preserving the tested glob APIs.
 Consumers already using minimatch 9 and 10 retain their respective major versions.
 
 The native graph uses the private, MIT-licensed patched copy in `vendor/braces`.
-It bounds brace/parenthesis nesting and direct AST traversal; both Prettier 2.8.8
-bundles use the same implementation through a version/hash-checked install hook.
+It bounds brace/parenthesis nesting and direct AST traversal. A version- and
+hash-checked install hook connects the Prettier 3.10.1 Node API and default CLI
+to the same implementation. The hook disables the experimental CLI until its
+separate glob engine is reviewed for Vega.
 This is a repository-local patch, not an upstream patched release. The original
 license, source version and exact limits are documented beside the copy.
 Argparse consumers use 2.0.1, which removes the vulnerable `sprintf-js` dependency.

@@ -19,8 +19,10 @@ range options and AST inputs remain supported within these limits. Parent/prev
 links are retained because the original parser uses back-references and keeps
 ancestry after flattening unbalanced patterns.
 
-The native install overrides `braces` to this directory. Both known Prettier
-bundles are bridged to this same implementation using version/content checks.
+The native install overrides `braces` to this directory. The Prettier 3.10.1 Node
+API and default CLI share a bundle bridged to the same implementation. The
+version- and hash-checked hook also gates its experimental CLI, which uses a
+separate glob engine.
 Keep installation scripts enabled and run `npm run test:security` after changes.
 Review the upstream advisory and compatibility controls before replacing this
 copy with a future upstream release.
