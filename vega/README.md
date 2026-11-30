@@ -19,6 +19,11 @@ npm run build:release
 
 `npm run test:vega-stack` checks the installed React Native, React, Babel preset, and Kepler code generation versions against the current Vega 0.83 stack. Amazon's [dependency template](https://developer.amazon.com/docs/vega/2.0/rn-migration-dependencies) describes the supported combination. Update this check when migrating the full stack to a newer Amazon-supported release. The check cannot inspect the runtime on a device or replace an SDK build and device test.
 
+The ESLint 10 flat config uses ESLint's compatibility adapters to keep the
+React Native and Kepler lint presets. The frozen `npm ci` install reports peer
+warnings for older React Native lint dependencies whose declared ranges exclude
+ESLint 10.
+
 `npm ci` also verifies and updates the TOML entry points embedded in the pinned
 Kepler ESLint plugin. Keep install scripts enabled: both bundles use the patched
 external parser while retaining every Kepler lint rule. The hook rejects any

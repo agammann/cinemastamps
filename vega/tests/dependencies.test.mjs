@@ -30,9 +30,10 @@ test('Kepler manifest lint still enforces privileges and rejects unsafe TOML', (
         'Checks that APIs requiring permissions have proper manifest.toml entries');
       if (!rule) throw new Error('Kepler privilege rule is missing');
       const linter = new (require('eslint').Linter)();
-      linter.defineRule('privileges', rule);
       const messages = linter.verify("import messaging from '@amazon-devices/kepler-amazon-device-messaging';", {
-        parserOptions: {ecmaVersion: 2022, sourceType: 'module'}, rules: {privileges: 'error'},
+        languageOptions: {ecmaVersion: 2022, sourceType: 'module'},
+        plugins: {kepler: {rules: {privileges: rule}}},
+        rules: {'kepler/privileges': 'error'},
       });
       console.log(JSON.stringify({messages: messages.map(message => message.message),
         polluted: Object.prototype.cinemastampsPolluted ?? null}));
