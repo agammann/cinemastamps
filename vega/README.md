@@ -33,10 +33,11 @@ instead of silently rounding them; manifests requiring those values need review.
 `npm run test:security` exercises manifest privilege checks, malformed TOML,
 dependency compatibility, and the installation guard.
 
-Legacy minimatch consumers use 8.0.7, which retains the callable CommonJS API.
-Version 3.1.5 still reproduced the nested extglob denial of service during local
-verification; 8.0.7 handles that input while preserving the tested glob APIs.
-Consumers already using minimatch 9 and 10 retain their respective major versions.
+Vega uses minimatch 11.0.10 through `vendor/minimatch-compat`. The adapter keeps
+the callable export and adapts wildcard segments for `glob` 7. All matching
+uses the upstream engine, including the fixes for the
+[glob preprocessing advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+and the [glob escaping advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4).
 
 The native graph uses the private, MIT-licensed patched copy in `vendor/braces`.
 It bounds brace/parenthesis nesting and direct AST traversal. A version- and
