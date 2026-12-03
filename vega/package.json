@@ -25,6 +25,7 @@
     "@amazon-devices/react-native-async-storage__async-storage": "~2.1.9000000002",
     "@amazon-devices/react-native-kepler": "~4.0.2",
     "@amazon-devices/react-native-w3cmedia": "~2.3.5",
+    "minimatch": "file:vendor/minimatch-compat",
     "react": "19.2.0",
     "react-native": "0.83.0"
   },
@@ -64,16 +65,10 @@
     "uuid": "11.1.1",
     "toml": "5.0.1",
     "lodash": "4.18.1",
-    "minimatch": "8.0.7",
+    "minimatch": "$minimatch",
     "ajv@8": "8.18.0",
     "argparse": "2.0.1",
-    "braces": "$braces",
-    "@typescript-eslint/typescript-estree@6": {
-      "minimatch": "9.0.9"
-    },
-    "@typescript-eslint/typescript-estree@8": {
-      "minimatch": "10.2.6"
-    }
+    "braces": "$braces"
   },
   "kepler": {
     "projectType": "application",

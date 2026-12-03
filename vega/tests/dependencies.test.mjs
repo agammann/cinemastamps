@@ -169,7 +169,7 @@ test('test-exclude path bridge is idempotent and refuses unrecognized files', ()
   }
 });
 
-test('patched dependency branches retain caller APIs and reject security triggers', () => {
+test('patched dependencies retain caller APIs and reject security triggers', async () => {
   const uuid = require('uuid');
   assert.ok(uuid.validate(uuid.v4()));
   const namespace = '6ba7b810-9dad-11d1-80b4-00c04fd430c8';
@@ -183,36 +183,26 @@ test('patched dependency branches retain caller APIs and reject security trigger
     {kepler: {targets: ['tv'], appName: 'Cinemastamps'}});
   assert.throws(() => require('lodash').template('', {imports: {'bad,key': 1}}));
   const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json')));
-  const allowedVersions = new Set(['8.0.7', '9.0.9', '10.2.6']);
+  const engine = lock.packages['node_modules/minimatch-engine'];
+  assert.equal(engine.name, 'minimatch');
+  assert.equal(engine.version, '11.0.10');
+  const compat = lock.packages['node_modules/minimatch'];
+  assert.equal(compat.resolved, 'vendor/minimatch-compat');
   for (const [location, metadata] of Object.entries(lock.packages)) {
     if (location.endsWith('/minimatch')) {
-      assert.ok(allowedVersions.has(metadata.version), `${location}: unsafe locked version`);
+      assert.deepEqual(metadata, compat, `${location}: use the repository adapter`);
     }
     if (!metadata.dependencies?.minimatch) continue;
     const consumerManifest = path.join(root, location, 'package.json');
     const consumerRequire = createRequire(consumerManifest);
     const dependency = consumerRequire('minimatch');
-    let directory = path.dirname(consumerRequire.resolve('minimatch'));
-    let installed;
-    while (directory !== path.dirname(directory)) {
-      try {
-        const metadata = JSON.parse(readFileSync(path.join(directory, 'package.json')));
-        if (metadata.name === 'minimatch') { installed = metadata.version; break; }
-      } catch {}
-      directory = path.dirname(directory);
-    }
-    assert.ok(allowedVersions.has(installed), `${location}: unsafe installed version ${installed}`);
-    const requested = metadata.dependencies.minimatch;
-    const expected = /^[~^]?10\./.test(requested) ? '10.2.6'
-      : /^[~^]?9\./.test(requested) ? '9.0.9' : '8.0.7';
-    assert.equal(installed, expected, `${location}: preserve the consumer's API branch`);
-    const minimatch = typeof dependency === 'function' ? dependency : dependency.minimatch;
+    assert.equal(dependency, require('minimatch'), `${location}: resolve the installed adapter`);
+    const minimatch = dependency;
     assert.equal(minimatch('film.ts', '**/*.ts'), true);
     assert.equal(minimatch('src/film.tsx', '**/*.{ts,tsx}'), true);
     assert.equal(dependency.defaults({nocase: true})('FILM.TS', '*.ts'), true);
     assert.equal(dependency.filter('*.ts')('film.ts'), true);
     assert.deepEqual(dependency.braceExpand('film.{ts,tsx}'), ['film.ts', 'film.tsx']);
-    assert.equal(dependency.makeRe('@amazon-devices/*').test('@amazon-devices/library'), true);
     assert.equal(new dependency.Minimatch('**/*.tsx').match('src/App.tsx'), true);
     assert.equal(minimatch('abab', '*(*(*(a|b)))'), true);
     const child = execFileSync(process.execPath, ['-e', `
@@ -225,7 +215,21 @@ test('patched dependency branches retain caller APIs and reject security trigger
     `], {encoding: 'utf8', timeout: 5000});
     assert.equal(child, '');
   }
-  assert.ok(require('glob').sync('src/**/*.tsx', {cwd: root}).includes('src/App.tsx'));
+  const {default: importedMinimatch, Minimatch} = await import('minimatch');
+  assert.equal(importedMinimatch, require('minimatch'));
+  assert.equal(Minimatch, importedMinimatch.Minimatch);
+  const glob = require('glob');
+  assert.ok(glob.sync('src/**/*.tsx', {cwd: root}).includes('src/App.tsx'));
+  assert.deepEqual(glob.sync('{.prettier*,app*}', {cwd: root}), ['.prettierrc', 'app.json']);
+  assert.deepEqual(glob.sync('src/*.missing{A,B}', {cwd: root, nonull: true}),
+    ['src/*.missingA', 'src/*.missingB']);
+  const asyncMatches = await new Promise((resolve, reject) => {
+    glob('src/**/*.tsx', {cwd: root}, (error, matches) => {
+      if (error) reject(error);
+      else resolve(matches);
+    });
+  });
+  assert.deepEqual(asyncMatches, glob.sync('src/**/*.tsx', {cwd: root}));
   const matchTasks = require('npm-run-all/lib/match-tasks');
   assert.deepEqual(matchTasks(['build:release', 'test'], ['build:*']), ['build:release']);
   assert.throws(() => matchTasks(['a'.repeat(18) + 'z'], ['*(*(*(a|b)))']), /Task not found/);

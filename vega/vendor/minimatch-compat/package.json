@@ -1,0 +1,13 @@
+{
+  "name": "@cinemastamps/minimatch-compat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legacy Vega tooling exports for the minimatch 11 engine",
+  "exports": {
+    "import": "./index.mjs",
+    "require": "./index.cjs"
+  },
+  "dependencies": {
+    "minimatch-engine": "npm:minimatch@11.0.10"
+  }
+}
