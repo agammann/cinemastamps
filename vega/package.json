@@ -69,7 +69,10 @@
     "ajv@8": "8.18.0",
     "argparse": "2.0.1",
     "braces": "$braces",
-    "glob@10 || 13": "14.0.7"
+    "glob@13": "14.0.7",
+    "test-exclude@7": {
+      "glob": "14.0.7"
+    }
   },
   "kepler": {
     "projectType": "application",
