@@ -48,7 +48,7 @@
     "@types/react": "^19.2.0",
     "@types/react-test-renderer": "^19.1.0",
     "@typescript-eslint/eslint-plugin": "^8.72.2",
-    "@typescript-eslint/parser": "^8.72.2",
+    "@typescript-eslint/parser": "^8.74.0",
     "babel-jest": "^30.5.2",
     "braces": "file:vendor/braces",
     "eslint": "^10.15.0",
