@@ -34,10 +34,20 @@ instead of silently rounding them; manifests requiring those values need review.
 dependency compatibility, and the installation guard.
 
 Vega uses minimatch 11.0.10 through `vendor/minimatch-compat`. The adapter keeps
-the callable export and adapts wildcard segments for `glob` 7. All matching
-uses the upstream engine, including the fixes for the
+the callable export used by older tooling. All matching uses the upstream
+engine, including the fixes for the
 [glob preprocessing advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 and the [glob escaping advisory](https://github.com/advisories/GHSA-c859-jr93-m5j4).
+
+The React Native 0.83 toolchain requests `glob` 7. `vendor/glob-compat` retains
+the sync, callback, `hasMagic`, and `nonull` calls used by those dependencies,
+while delegating matching to patched `glob` 14.0.7. It adapts absolute ignores
+to the new root semantics and restores the slash-separated and sorted results
+expected by the older callers. The override removes `glob` 7 from the locked
+Vega dependency graph, including the
+[absolute-ignore advisory](https://github.com/advisories/GHSA-c6wh-w8c3-cv3g).
+`npm ci` installs the adapter, and `npm run test:security` checks the brace-path
+ignore regression and the installed callers.
 
 The native graph uses the private, MIT-licensed patched copy in `vendor/braces`.
 It bounds brace/parenthesis nesting and direct AST traversal. A version- and
