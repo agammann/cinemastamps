@@ -1,0 +1,11 @@
+{
+  "name": "@cinemastamps/glob-compat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legacy Vega glob exports backed by the patched glob engine",
+  "main": "index.cjs",
+  "dependencies": {
+    "glob-engine": "npm:glob@14.0.7",
+    "minimatch-engine": "npm:minimatch@11.0.10"
+  }
+}
