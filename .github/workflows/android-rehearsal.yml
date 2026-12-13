@@ -39,7 +39,7 @@ jobs:
             if [ "$code" = 2 ]; then
               sed -i -e 's/versionCode 1$/versionCode 2/' -e "s/versionName '0.1.0'/versionName '0.1.1'/" android/app/build.gradle
             fi
-            (cd android && ./gradlew --no-daemon assembleRelease testReleaseUnitTest)
+            (cd android && ./gradlew --no-daemon assembleRelease testDebugUnitTest)
             cp android/app/build/outputs/apk/release/app-release-unsigned.apk "packages/unsigned-$code.apk"
             python3 scripts/verify-apk.py --apk "packages/unsigned-$code.apk" --report "packages/assets-$code.json"
           done
