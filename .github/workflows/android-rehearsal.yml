@@ -1,0 +1,53 @@
+name: Android unsigned upgrade rehearsal
+
+on:
+  push:
+    branches: [codex/cinemastamps-unsigned-upgrade-011]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+      - name: Build and sync web assets
+        run: |
+          npm install -g pnpm@11.28.2
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm android:sync
+      - name: Prepare Java and Android SDK
+        shell: bash
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      - name: Build two unsigned APKs with the same application and assets
+        run: |
+          set -eu
+          python3 scripts/test-verify-apk.py
+          mkdir -p packages
+          for code in 1 2; do
+            if [ "$code" = 2 ]; then
+              sed -i -e 's/versionCode 1$/versionCode 2/' -e "s/versionName '0.1.0'/versionName '0.1.1'/" android/app/build.gradle
+            fi
+            (cd android && ./gradlew --no-daemon assembleRelease testReleaseUnitTest)
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk "packages/unsigned-$code.apk"
+            python3 scripts/verify-apk.py --apk "packages/unsigned-$code.apk" --report "packages/assets-$code.json"
+          done
+          git diff -- android/app/build.gradle > packages/version.patch
+          sha256sum packages/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cinemastamps-unsigned
+          path: packages/
+          if-no-files-found: error
+          retention-days: 1
