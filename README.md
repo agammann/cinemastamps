@@ -4,6 +4,9 @@ A screening room for Fire TV. Watch your own rough cut, stamp **Great moment**, 
 
 Created by agammann.
 
+- **Browser only** — [Run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
+- **Fire TV (Vega)** — [Run the Vega demo](#run-the-vega-demo) with the Docker companion and native package. The Vega Virtual Device reaches the companion at `http://10.0.2.2:8091`. For a physical TV, follow the LAN setup in that section.
+
 **[Watch the 1:58 native Vega demonstration](https://www.youtube.com/watch?v=EfczFnhj0PA)** · [Download version 0.2.2](https://github.com/agammann/cinemastamps/releases/tag/v0.2.2)
 
 ![Cinemastamps running on the Vega Virtual Device](docs/screenshots/vega-screening.png)
