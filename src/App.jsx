@@ -165,6 +165,11 @@ function Screening() {
                 }).catch(() => {});
             }}
           />
+          {tab === "screening" && !window.CinemaNative && (
+            <small className="muted">
+              Select Play, press <kbd>1</kbd> for Great moment, then open Review.
+            </small>
+          )}
         </div>
         <StampList
           stamps={review.stamps}
