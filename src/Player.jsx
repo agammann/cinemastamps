@@ -135,8 +135,12 @@ const Player = forwardRef(function Player(
             onClick={toggle}
             disabled={!ready}
             aria-label={playing ? "Pause video" : "Play video"}
+            aria-keyshortcuts="Space"
           >
             <Icon name={playing ? "pause" : "play"} size={27} />
+            <span>
+              {playing ? "Pause" : "Play"} <kbd>Space</kbd>
+            </span>
           </button>
           <div className="seek-wrap">
             <input
@@ -167,10 +171,10 @@ const Player = forwardRef(function Player(
           </span>
           <button
             className="icon-button"
-            aria-label={theater ? "Exit theater view" : "Theater view"}
             onClick={() => setTheater(!theater)}
           >
             <Icon name="full" />
+            <span>{theater ? "Exit theater view" : "Theater view"}</span>
           </button>
         </div>
       </div>
@@ -181,6 +185,7 @@ const Player = forwardRef(function Player(
             className={`reaction ${kind}`}
             disabled={!ready}
             onClick={() => stamp(kind)}
+            aria-keyshortcuts={info.key}
           >
             <Icon name={info.icon} size={30} />
             <span>{info.label}</span>
