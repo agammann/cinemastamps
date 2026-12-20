@@ -37,6 +37,14 @@ export function newReview(source = DEMO) {
     createdAt: new Date().toISOString(),
   };
 }
+export function canRestoreFile(source, file) {
+  return (
+    source.kind === "file" &&
+    source.needsFile === true &&
+    source.name === file.name &&
+    (source.size == null || source.size === file.size)
+  );
+}
 export function validStamp(stamp) {
   return (
     stamp &&

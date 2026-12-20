@@ -20,7 +20,11 @@ export default function StampList({
     >
       <header className="panel-heading">
         <h2>{expanded ? "Review your screening" : "Your stamps"}</h2>
-        <span className="count">{stamps.length || ""}</span>
+        <span className="count">
+          {expanded && filter !== "all"
+            ? `${shown.length} of ${stamps.length}`
+            : stamps.length || ""}
+        </span>
       </header>
       {expanded && (
         <div className="filters" role="group" aria-label="Filter reactions">

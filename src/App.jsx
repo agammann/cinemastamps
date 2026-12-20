@@ -58,7 +58,7 @@ function Screening() {
     setTab("screening");
     player.current?.seek(time);
   };
-  const file = async (value) => {
+  const file = async (value, restore = false) => {
     if (connection) {
       const form = new FormData();
       form.append("video", value);
@@ -66,19 +66,16 @@ function Screening() {
         await api(connection, "/video", { method: "POST", body: form }),
       );
     } else {
-      if (review.source.needsFile && value.name === review.source.name) {
-        const url = URL.createObjectURL(value);
-        previousBlob.current = url;
+      const url = URL.createObjectURL(value);
+      if (previousBlob.current) URL.revokeObjectURL(previousBlob.current);
+      previousBlob.current = url;
+      const source = { kind: "file", name: value.name, size: value.size, url };
+      if (restore)
         state.adopt({
           ...review,
-          source: { ...review.source, url, needsFile: false },
+          source: { ...review.source, ...source, needsFile: false },
         });
-        return;
-      }
-      if (previousBlob.current) URL.revokeObjectURL(previousBlob.current);
-      const url = URL.createObjectURL(value);
-      previousBlob.current = url;
-      await state.source({ id: uid(), kind: "file", name: value.name, url });
+      else await state.source({ id: uid(), ...source });
     }
     setError("");
   };
@@ -105,7 +102,10 @@ function Screening() {
           </button>
           <button
             className={tab === "review" ? "active" : ""}
-            onClick={() => setTab("review")}
+            onClick={() => {
+              player.current?.pause();
+              setTab("review");
+            }}
           >
             Review
           </button>
@@ -195,7 +195,8 @@ function Screening() {
       {dialog?.type === "open" && (
         <OpenDialog
           close={() => setDialog(null)}
-          hasStamps={review.stamps.length > 0 && !review.source.needsFile}
+          hasStamps={review.stamps.length > 0}
+          savedFile={review.source.needsFile ? review.source : null}
           onFile={file}
           onDemo={() => {
             setError("");

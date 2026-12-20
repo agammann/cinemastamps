@@ -43,6 +43,7 @@ const Player = forwardRef(function Player(
   };
   useImperativeHandle(ref, () => ({
     toggle,
+    pause: () => video.current?.pause(),
     stamp,
     seek,
     skip: (delta) => seek((video.current?.currentTime || 0) + delta),

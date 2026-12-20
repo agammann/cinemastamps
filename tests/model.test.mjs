@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  canRestoreFile,
   exportReview,
   newReview,
   timecode,
@@ -9,6 +10,17 @@ import {
   companionBase,
   pairingBase,
 } from "../shared/model.mjs";
+test("only compatible local files can be offered for review restoration", () => {
+  const file = { name: "cut.mp4", size: 100 };
+  const saved = { kind: "file", needsFile: true, name: file.name };
+  // Older reviews and disconnected uploads have no recorded file size.
+  assert.equal(canRestoreFile(saved, file), true);
+  assert.equal(canRestoreFile({ ...saved, size: 100 }, file), true);
+  assert.equal(canRestoreFile({ ...saved, size: 101 }, file), false);
+  assert.equal(canRestoreFile({ ...saved, name: "other.mp4" }, file), false);
+  assert.equal(canRestoreFile({ ...saved, needsFile: false }, file), false);
+  assert.equal(canRestoreFile({ ...saved, kind: "url" }, file), false);
+});
 test("timecode handles hours, zero and invalid values", () => {
   assert.equal(timecode(0), "00:00");
   assert.equal(timecode(61.9), "01:01");

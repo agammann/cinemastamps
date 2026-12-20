@@ -3,7 +3,12 @@ import QRCode from "qrcode";
 import Icon from "./Icon";
 import { focusable } from "./useRemote";
 import { api } from "./api";
-import { KINDS, timecode, pairingBase } from "../shared/model.mjs";
+import {
+  KINDS,
+  timecode,
+  pairingBase,
+  canRestoreFile,
+} from "../shared/model.mjs";
 export function Dialog({ title, close, children }) {
   const ref = useRef(null);
   useEffect(() => {
@@ -140,14 +145,24 @@ export function ExportDialog({ review, close, save }) {
     </Dialog>
   );
 }
-export function OpenDialog({ close, onFile, onUrl, onDemo, hasStamps, error }) {
+export function OpenDialog({
+  close,
+  onFile,
+  onUrl,
+  onDemo,
+  hasStamps,
+  savedFile,
+  error,
+}) {
+  const reopening = hasStamps && savedFile;
+  const [selected, setSelected] = useState(null);
   const [url, setUrl] = useState(""),
     [name, setName] = useState(""),
     [localError, setLocalError] = useState(""),
     [busy, setBusy] = useState(false),
     [confirmed, setConfirmed] = useState(!hasStamps);
   const act = async (fn) => {
-    if (!confirmed) {
+    if (!confirmed && !selected) {
       setLocalError("Confirm that you have saved the current review.");
       return;
     }
@@ -161,6 +176,48 @@ export function OpenDialog({ close, onFile, onUrl, onDemo, hasStamps, error }) {
       setBusy(false);
     }
   };
+  if (selected && reopening) {
+    const match = canRestoreFile(savedFile, selected);
+    return (
+      <Dialog title="Saved review" close={close}>
+        <p>
+          Saved video: <strong>{savedFile.name}</strong>
+          <br />
+          Selected video: <strong>{selected.name}</strong>
+        </p>
+        {match ? (
+          <>
+            <p>
+              Different cuts can share a filename. Restore stamps and notes only
+              if this is the original cut.
+            </p>
+            <button
+              className="primary"
+              onClick={() => act(() => onFile(selected, true))}
+            >
+              Restore review
+            </button>
+          </>
+        ) : (
+          <p>The filename or file size differs from the saved video.</p>
+        )}
+        <p>Starting a new review will discard the saved stamps and notes.</p>
+        <div className="dialog-actions">
+          <button autoFocus onClick={close}>
+            Cancel
+          </button>
+          <button onClick={() => act(() => onFile(selected))}>
+            Start new review
+          </button>
+        </div>
+        {localError && (
+          <p role="alert" className="error">
+            {localError}
+          </p>
+        )}
+      </Dialog>
+    );
+  }
   return (
     <Dialog title="Open a video" close={close}>
       <p>Use your own draft or start with the bundled demo film.</p>
@@ -171,7 +228,8 @@ export function OpenDialog({ close, onFile, onUrl, onDemo, hasStamps, error }) {
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
           />
-          I have exported my current review. Opening another video starts a new
+          I have exported my current review. Opening{" "}
+          {reopening ? "a link or the demo" : "another video"} starts a new
           review.
         </label>
       )}
@@ -184,9 +242,12 @@ export function OpenDialog({ close, onFile, onUrl, onDemo, hasStamps, error }) {
           id="video-file"
           type="file"
           accept="video/mp4,video/webm"
-          disabled={busy || !confirmed}
+          disabled={busy || (!reopening && !confirmed)}
           onChange={(e) => {
-            if (e.target.files[0]) act(() => onFile(e.target.files[0]));
+            const file = e.target.files[0];
+            if (!file) return;
+            if (reopening) setSelected(file);
+            else act(() => onFile(file));
           }}
         />
       </div>
