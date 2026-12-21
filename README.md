@@ -8,14 +8,14 @@ A screening room for Fire TV. Watch your own rough cut, stamp **Great moment**, 
 
 Created by agammann.
 
-- **Browser only** — [Download current browser source](https://github.com/agammann/cinemastamps/archive/refs/heads/main.zip) and [run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
+- **Browser and phone companion** — **[Download browser source v0.2.3](https://github.com/agammann/cinemastamps/releases/download/v0.2.3/Cinemastamps-0.2.3-browser-source.zip)** · [SHA-256 checksums](https://github.com/agammann/cinemastamps/releases/download/v0.2.3/SHA256SUMS-0.2.3.txt). [Run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
 - **Fire TV (Vega)** — [Run the Vega demo](#run-the-vega-demo) with the Docker companion and native package. The Vega Virtual Device reaches the companion at `http://10.0.2.2:8091`. For a physical TV, follow the LAN setup in that section.
 
 **[Watch the 1:58 native Vega demonstration](https://www.youtube.com/watch?v=EfczFnhj0PA)** · [Download native Fire TV Vega packages v0.2.2](https://github.com/agammann/cinemastamps/releases/tag/v0.2.2)
 
 ![Cinemastamps running on the Vega Virtual Device](docs/screenshots/vega-screening.png)
 
-**Version 0.2.2:** the native React Native app runs on Amazon's official Vega Virtual Device. Playback, remote stamping, review filters, companion notes, uploads, export, and restart persistence were exercised there. Follow-up testing captured actual simulator audio and exercised VoiceView navigation and speech. This update fixes duplicate remote media commands, preserves pairing after a companion outage, and restores all reactions when leaving a filtered review. Installable packages are in [Releases](https://github.com/agammann/cinemastamps/releases), with detailed evidence in [Verification](docs/VERIFICATION.md).
+**Native Vega v0.2.2:** the native React Native app runs on Amazon's official Vega Virtual Device. Playback, remote stamping, review filters, companion notes, uploads, export, and restart persistence were exercised there. Follow-up testing captured actual simulator audio and exercised VoiceView navigation and speech. This update fixes duplicate remote media commands, preserves pairing after a companion outage, and restores all reactions when leaving a filtered review. Installable packages are in [Vega v0.2.2](https://github.com/agammann/cinemastamps/releases/tag/v0.2.2), with detailed evidence in [Verification](docs/VERIFICATION.md).
 
 **Completed hackathon demo route:** Cinemastamps is demonstrated on the official Vega simulator. The [Fire TV track rules](https://amazonappdev2026.devpost.com/rules) accept a demo running on an actual Fire TV device or the Fire TV/Vega simulator. This project uses the simulator option; physical hardware testing is not an outstanding submission requirement.
 
@@ -44,20 +44,24 @@ For a phone or physical TV, set `BIND_ADDRESS` to your computer's LAN address an
 
 ## Run on a computer
 
-The v0.2.2 source archive lacks two browser fixes. In the current source, holding a stamp or play/pause key triggers it only once. Leaving Review shows all reactions and returning restores your filter.
+Version 0.2.3 is a source-only release for the browser and phone companion. It fixes two browser issues in v0.2.2. Holding a stamp or play/pause key triggers it only once. Leaving Review shows all reactions and returning restores your filter.
 
 Use Node.js 22.12+ and pnpm 11. Dependencies and versions are recorded in `pnpm-lock.yaml`.
 
 If pnpm is not installed, run `npm install -g pnpm@11` once.
 
-If you downloaded the ZIP, extract the entire archive and open a terminal in `cinemastamps-main`. Skip the Git commands below.
+Save the release ZIP and checksum file together. Run `sha256sum -c SHA256SUMS-0.2.3.txt` in that folder and check that the ZIP reports `OK`. Extract the entire ZIP and open a terminal in `cinemastamps-<commit>`.
+
+Alternatively, clone the release tag.
 
 ```sh
-git clone https://github.com/agammann/cinemastamps.git
+git clone --branch v0.2.3 https://github.com/agammann/cinemastamps.git
 cd cinemastamps
 ```
 
-For either method, run these commands from the folder containing `package.json`.
+For the current development build, [download main.zip](https://github.com/agammann/cinemastamps/archive/refs/heads/main.zip) and open the extracted folder `cinemastamps-main`.
+
+Run these commands from the folder containing `package.json`.
 
 ```sh
 pnpm install --frozen-lockfile
