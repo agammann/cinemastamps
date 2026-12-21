@@ -2,6 +2,8 @@
 
 A screening room for Fire TV. Watch your own rough cut, stamp **Great moment**, **Dragging**, or **Confusing** with the remote, revisit the exact playback moment, and export useful editing feedback.
 
+[**00:07 · Great moment**](docs/screenshots/vega-review.png) — “Keep the quiet character beat before the action.” In the *Sintel* trailer review, selecting that stamp takes the editor straight back to the shot.
+
 Created by agammann.
 
 - **Browser only** — [Run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
