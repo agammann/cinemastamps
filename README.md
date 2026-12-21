@@ -8,10 +8,10 @@ A screening room for Fire TV. Watch your own rough cut, stamp **Great moment**, 
 
 Created by agammann.
 
-- **Browser only** — [Run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
+- **Browser only** — [Download current browser source](https://github.com/agammann/cinemastamps/archive/refs/heads/main.zip) and [run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
 - **Fire TV (Vega)** — [Run the Vega demo](#run-the-vega-demo) with the Docker companion and native package. The Vega Virtual Device reaches the companion at `http://10.0.2.2:8091`. For a physical TV, follow the LAN setup in that section.
 
-**[Watch the 1:58 native Vega demonstration](https://www.youtube.com/watch?v=EfczFnhj0PA)** · [Download version 0.2.2](https://github.com/agammann/cinemastamps/releases/tag/v0.2.2)
+**[Watch the 1:58 native Vega demonstration](https://www.youtube.com/watch?v=EfczFnhj0PA)** · [Download native Fire TV Vega packages v0.2.2](https://github.com/agammann/cinemastamps/releases/tag/v0.2.2)
 
 ![Cinemastamps running on the Vega Virtual Device](docs/screenshots/vega-screening.png)
 
@@ -44,17 +44,22 @@ For a phone or physical TV, set `BIND_ADDRESS` to your computer's LAN address an
 
 ## Run on a computer
 
-The current browser source restores every reaction when leaving a filtered Review
-view. The filter remains selected when you return to Review. This browser correction
-is documented separately from the native package verification below.
+The v0.2.2 source archive lacks two browser fixes. In the current source, holding a stamp or play/pause key triggers it only once. Leaving Review shows all reactions and returning restores your filter.
 
 Use Node.js 22.12+ and pnpm 11. Dependencies and versions are recorded in `pnpm-lock.yaml`.
 
 If pnpm is not installed, run `npm install -g pnpm@11` once.
 
+If you downloaded the ZIP, extract the entire archive and open a terminal in `cinemastamps-main`. Skip the Git commands below.
+
 ```sh
 git clone https://github.com/agammann/cinemastamps.git
 cd cinemastamps
+```
+
+For either method, run these commands from the folder containing `package.json`.
+
+```sh
 pnpm install --frozen-lockfile
 pnpm build
 pnpm start
