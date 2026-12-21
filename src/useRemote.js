@@ -40,6 +40,8 @@ export default function useRemote(onShortcut) {
         ].includes(event.key)
       ) {
         event.preventDefault();
+        if (event.repeat && !["MediaRewind", "MediaFastForward"].includes(event.key))
+          return;
         if (!document.querySelector('[role="dialog"]')) onShortcut(event.key);
         return;
       }
