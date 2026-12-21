@@ -2,6 +2,8 @@
 
 A screening room for Fire TV. Watch your own rough cut, stamp **Great moment**, **Dragging**, or **Confusing** with the remote, revisit the exact playback moment, and export useful editing feedback.
 
+**[Add a stamp to the sample timeline](https://project-demos.alx21.chatgpt.site/cinemastamps/)** · [Demo source](https://github.com/agammann/cinemastamps/blob/main/docs/try-it.html)
+
 [**00:07 · Great moment**](docs/screenshots/vega-review.png) — “Keep the quiet character beat before the action.” In the *Sintel* trailer review, selecting that stamp takes the editor straight back to the shot.
 
 Created by agammann.

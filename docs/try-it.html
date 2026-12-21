@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cinemastamps · First screening</title>
+<!-- Review model from shared/model.mjs
+MIT License
+
+Copyright (c) 2026 agammann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#dbfb73;--muted:#b3baae;--edge:#383e34}
+body{margin:0;background:#111310;color:#f4f5ef;font:17px/1.45 Arial,sans-serif}
+header,footer,main{max-width:1230px;margin:auto;padding:24px 32px}
+header,footer,.row,.bar,.brand,.controls,.actions{display:flex;align-items:center;gap:14px}
+header,footer,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--edge)}
+.brand{font-size:23px;font-weight:700;letter-spacing:-.8px;gap:9px}
+.brand svg{color:var(--lime);width:32px}
+a{color:inherit;text-underline-offset:4px}
+button,textarea{font:inherit;color:inherit;background:#242822;border:1px solid #454b40;border-radius:9px;padding:10px 16px}
+button,input{cursor:pointer;touch-action:manipulation}
+button:hover,a:hover{color:var(--lime);border-color:var(--lime)}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(326px,1fr);gap:38px;padding-top:46px}
+h1,h2,p{margin:0}
+h1{font-size:36px;letter-spacing:-1.5px}
+h2{font-size:23px;letter-spacing:-.5px}
+.sub,footer,.actions button,#feedback{color:var(--muted);font-size:15px}
+.stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #46533b;border-radius:14px;margin:24px 0 18px;background:linear-gradient(110deg,#1b241b,#202b1d 50%,#41573c);padding:32px}
+.stage svg{position:absolute;right:-10%;top:0;width:85%;height:100%;z-index:-1;opacity:.8}
+.tag{font-size:14px;letter-spacing:2px;text-transform:uppercase;font-weight:bold;color:var(--lime)}
+#clock{font:700 clamp(62px,7vw,96px)/1.25 'Courier New',monospace;letter-spacing:-.08em;margin:12px 0}
+#clock small{font-size:.54em;letter-spacing:-.04em;color:var(--lime)}
+#chapter{font-weight:bold;text-shadow:0 1px 4px #111}
+.controls{gap:10px}
+.primary{background:var(--lime);color:#161911;border-color:transparent;font-weight:bold}
+.primary:hover{color:#111;background:#eeffb7}
+.controls button{min-width:78px}
+#play{margin-right:auto;min-width:105px}
+.timeline{margin:15px 10px 25px;position:relative}
+.scale{display:flex;justify-content:space-between;font:14px monospace;color:var(--muted)}
+.track{position:relative;height:60px;background:repeating-linear-gradient(90deg,#5c6356 0 1px,transparent 1px calc(100% / 36)) left bottom/100% 12px no-repeat}
+.track:before{content:"";position:absolute;inset:28px 0 auto;height:6px;border-radius:8px;background:linear-gradient(to right,var(--lime) var(--pos),#44493f var(--pos))}
+input{position:absolute;margin:0;top:10px;left:-10px;width:calc(100% + 20px);height:42px;background:transparent;appearance:none}
+input::-webkit-slider-thumb{appearance:none;border:3px solid #111;border-radius:100%;width:20px;height:20px;background:white}
+input::-moz-range-thumb{border:3px solid #111;border-radius:100%;width:14px;height:14px;background:white}
+.great{--color:var(--lime)}
+.dragging{--color:#ffc968}
+.confusing{--color:#c6a1ef}
+.pin{position:absolute;top:5px;transform:translateX(-50%);background:var(--color);width:10px;height:16px;clip-path:polygon(0 0,100% 0,100% 65%,50% 100%,0 65%)}
+#reactions{display:flex;gap:10px}
+#reactions button{flex:1;padding:15px 4px;color:var(--color);font-weight:bold;background:color-mix(in srgb,var(--color) 9%,#161914);border-color:color-mix(in srgb,var(--color) 40%,#111)}
+#reactions button:hover{border-color:var(--color)}
+kbd{font:15px monospace;border:1px solid currentColor;padding:2px 6px;border-radius:5px;margin-right:8px}
+#feedback{margin-top:15px}
+#feedback button{margin-left:8px;color:var(--lime);padding:8px 10px}
+aside{min-width:0;background:#171a16;padding:24px;border:1px solid var(--edge);border-radius:14px}
+#count{font:16px monospace;color:var(--lime)}
+#list{max-height:514px;overflow:auto;position:relative;margin:12px -5px 0;padding:6px}
+article{border-top:1px solid var(--edge);padding:17px 0}
+.jump,.actions button{width:100%;padding:0;text-align:left;background:none;border:0;border-radius:4px}
+.jump strong{color:var(--color);margin-left:12px}
+.jump time{font:16px monospace}
+.jump span{display:block;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+article.selected{border-color:var(--color)}
+.actions{margin-top:8px;justify-content:space-between}
+.actions button{width:auto;padding:5px 0;text-decoration:underline;text-underline-offset:4px}
+.actions button:hover{color:white}
+footer{border-top:1px solid var(--edge);margin-top:24px}
+dialog{background:#191d17;border:1px solid #535a4c;border-radius:14px;width:min(460px,92vw);padding:25px}
+dialog::backdrop{background:#000b}
+textarea{width:100%;margin:14px 0;resize:vertical}
+@media(max-width:950px){
+ main{grid-template-columns:1fr;max-width:760px;padding-top:24px;gap:22px}
+ #list{max-height:440px}
+}
+@media(max-width:600px){
+ header,footer,main{padding:16px}
+ .brand{font-size:19px;gap:5px}.brand svg{width:26px}
+ .bar{gap:10px;font-size:15px}button{padding:10px}
+ h1{font-size:29px}.stage{margin:14px 0;padding:18px}
+ #clock{font-size:56px;margin:7px 0}.stage svg{right:-22%}
+ .timeline{margin:6px 10px 15px}.controls button{min-width:65px}
+ #reactions{gap:6px}#reactions button{padding:9px 1px;font-size:15px}
+ #reactions button:first-child{flex:1.34}
+ kbd{display:block;width:fit-content;margin:0 auto 5px}
+ aside{padding:16px}#list{margin-top:6px}
+ footer{flex-wrap:wrap;margin-top:0}
+}
+@media(max-width:365px){.brand svg{display:none}header{gap:5px}.bar{gap:7px}.bar button{padding:8px}}
+</style>
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 3h22v26l-11-6-11 6z"/><path d="M11 10h10m-10 6h7"/></svg>Cinemastamps</div>
+ <div class="bar"><a href="https://github.com/agammann/cinemastamps">GitHub</a><button id="reset">Reset</button></div>
+</header>
+<main>
+ <section aria-label="Screening room">
+  <h1>Tide study</h1>
+  <p class="sub">Fictional rough cut · Simulated clock only</p>
+  <div class="stage">
+   <svg viewBox="0 0 500 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <defs><path id="coast" d="M330 -60C430 68 210 12 201 111S60 213 174 330"/></defs>
+    <g id="contours" fill="none" stroke="#d8ff8a" stroke-width="1.2"></g>
+   </svg>
+   <div id="state" class="tag"></div>
+   <div id="clock"></div>
+   <div id="chapter"></div>
+  </div>
+  <div class="controls">
+   <button class="primary" id="play" aria-keyshortcuts="Space">Play</button>
+   <button id="back" aria-label="Back ten seconds">−10 s</button>
+   <button id="ahead" aria-label="Forward ten seconds">+10 s</button>
+  </div>
+  <div class="timeline">
+   <div class="track"><div id="pins"></div><input id="seek" type="range" min="0" max="36" step="0.1" aria-label="Seek in seconds"></div>
+   <div class="scale"><span>00:00</span><span>00:12</span><span>00:24</span><span>00:36</span></div>
+  </div>
+  <div id="reactions" role="group" aria-label="Stamp this moment"></div>
+  <p id="feedback" role="status"></p>
+ </section>
+ <aside>
+  <div class="row"><h2>Review</h2><span id="count"></span></div>
+  <p class="sub">Choose a stamp to revisit its time.</p>
+  <div id="list"></div>
+ </aside>
+</main>
+<footer><span>Space plays or pauses. Keys 1, 2 and 3 stamp. Changes last until reload.</span><a href="https://github.com/agammann/cinemastamps/blob/120610612eb7e555e8763c3479603ddfd741eea2/shared/model.mjs">Review model</a></footer>
+<dialog id="editor" aria-labelledby="title">
+ <form id="form">
+  <h2 id="title"></h2>
+  <label for="note">What should the editor know?</label>
+  <textarea id="note" maxlength="4000" rows="5" autofocus></textarea>
+  <div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save note</button></div>
+ </form>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const KINDS = {
+  great: { label: "Great moment", key: "1", icon: "thumb" },
+  dragging: { label: "Dragging", key: "2", icon: "clock" },
+  confusing: { label: "Confusing", key: "3", icon: "question" },
+};
+function timecode(seconds) {
+  const n = Math.max(0, Math.floor(Number(seconds) || 0));
+  const h = Math.floor(n / 3600),
+    m = Math.floor((n % 3600) / 60),
+    s = n % 60;
+  return (
+    (h ? String(h).padStart(2, "0") + ":" : "") +
+    String(m).padStart(2, "0") +
+    ":" +
+    String(s).padStart(2, "0")
+  );
+}
+function ordered(stamps) {
+  return [...stamps].sort(
+    (a, b) => a.time - b.time || a.id.localeCompare(b.id),
+  );
+}
+
+function element(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+// Static contour lines stand in for the fictional cut.
+for (let i = 0; i < 29; i++) {
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  line.setAttribute("href", "#coast");
+  line.setAttribute("transform", "translate(" + (i * 11 - 36) + " 0) skewX(" + (i * .65) + ")");
+  line.setAttribute("opacity", .14 + i / 36);
+  $("contours").append(line);
+}
+
+let stamps, serial, selected, editing, position, timer, origin;
+const precise = t => timecode(t) + "." + Math.round(t * 10) % 10;
+function seek(t, fromClock = false) {
+  position = Math.round(Math.min(36, Math.max(0, t)) * 10) / 10;
+  if (position === 36) pause();
+  $("seek").value = position;
+  $("seek").parentNode.style.setProperty("--pos", position / 36 * 100 + "%");
+  $("seek").setAttribute("aria-valuetext", position + " seconds");
+  $("clock").replaceChildren(timecode(position), element("small", precise(position).slice(-2)));
+  $("chapter").textContent = ["01   /   Low water", "02   /   Incoming tide", "03   /   High water"][Math.min(2, Math.floor(position / 12))];
+  if (timer && !fromClock) origin = performance.now() - position * 1000;
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  $("play").textContent = "Play";
+  $("state").textContent = "Paused";
+}
+function toggle() {
+  if (timer) return pause();
+  if (position === 36) seek(0);
+  $("state").textContent = "Playing";
+  $("play").textContent = "Pause";
+  origin = performance.now() - position * 1000;
+  timer = setInterval(() => {
+    seek(Math.floor((performance.now() - origin) / 100) / 10, true);
+  }, 100);
+}
+function render(message, reveal = false) {
+  $("feedback").textContent = message;
+  $("count").textContent = stamps.length + (stamps.length === 1 ? " stamp" : " stamps");
+  $("pins").replaceChildren();
+  $("list").replaceChildren();
+  if (!stamps.length) $("list").textContent = "Seek and stamp to start a review.";
+  for (const s of ordered(stamps)) {
+    const label = KINDS[s.kind].label;
+    const pin = element("i", "", "pin " + s.kind);
+    pin.style.left = s.time / 36 * 100 + "%";
+    $("pins").append(pin);
+    const row = element("article", "", s.kind + (s === selected ? " selected" : ""));
+    const jump = element("button", "", "jump");
+    jump.append(element("time", precise(s.time)), element("strong", label));
+    if (s.note) jump.append(element("span", s.note));
+    jump.onclick = () => {
+      pause();
+      seek(s.time);
+      selected = s;
+      for (const item of $("list").children) item.classList.toggle("selected", item === row);
+      $("feedback").textContent = "At " + precise(position) + " · " + label;
+      $("seek").focus({preventScroll:true});
+      $("clock").closest(".stage").scrollIntoView({block:"nearest"});
+    };
+    const actions = element("div", "", "actions");
+    const edit = element("button", s.note ? "Edit note" : "Add note");
+    edit.onclick = () => {
+      editing = s;
+      $("title").textContent = precise(s.time) + " · " + label;
+      $("note").value = s.note;
+      $("editor").showModal();
+    };
+    edit.setAttribute("aria-label", edit.textContent + " for " + label + " at " + precise(s.time));
+    const remove = element("button", "Delete");
+    remove.setAttribute("aria-label", "Delete " + label + " at " + precise(s.time));
+    remove.onclick = () => {
+      stamps = stamps.filter(item => item !== s);
+      render("Deleted " + label + " at " + precise(s.time));
+      $("seek").focus();
+    };
+    actions.append(edit, remove);
+    row.append(jump, actions);
+    $("list").append(row);
+  }
+  const current = $("list").querySelector(".selected");
+  if (reveal && current) $("list").scrollTop = Math.max(0, current.offsetTop - 6);
+}
+function stamp(kind) {
+  selected = {id:String(++serial).padStart(8,"0"), time:position, kind, note:""};
+  stamps.push(selected);
+  render(KINDS[kind].label + " at " + precise(position), true);
+  const quick = element("button", "Add note");
+  quick.onclick = () => $("list").querySelector(".selected .actions button").click();
+  $("feedback").append(quick);
+}
+for (const [kind, info] of Object.entries(KINDS)) {
+  const button = element("button", info.label, kind);
+  button.prepend(element("kbd", info.key));
+  button.setAttribute("aria-keyshortcuts", info.key);
+  button.onclick = () => stamp(kind);
+  $("reactions").append(button);
+}
+$("form").onsubmit = event => {
+  event.preventDefault();
+  editing.note = $("note").value;
+  selected = editing;
+  $("editor").close();
+  render("Note saved at " + precise(editing.time), true);
+  const edit = $("list").querySelector(".selected .actions button");
+  edit.focus({preventScroll:true});
+  edit.scrollIntoView({block:"nearest"});
+};
+$("cancel").onclick = () => $("editor").close();
+$("play").onclick = toggle;
+$("seek").oninput = e => seek(Number(e.target.value));
+$("back").onclick = () => seek(position - 10);
+$("ahead").onclick = () => seek(position + 10);
+document.addEventListener("keydown", e => {
+  if ($("editor").open || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (e.key === " ") {
+    e.preventDefault();
+    if (!e.repeat) toggle();
+  }
+  for (const [kind, info] of Object.entries(KINDS)) {
+    if (info.key === e.key && !e.repeat) stamp(kind);
+  }
+});
+function reset() {
+  pause();
+  seek(7);
+  stamps = [
+    {id:"00000001", kind:"great", time:7, note:"Keep the pause before the water reaches the pier."},
+    {id:"00000002", kind:"dragging", time:18.5, note:"Trim the second wide shot."},
+    {id:"00000003", kind:"confusing", time:29, note:"Did the tide turn here?"}
+  ];
+  $("note").value = "";
+  editing = null;
+  serial = stamps.length;
+  selected = stamps[0];
+  render("Seek to a moment, then choose a reaction.", true);
+}
+$("reset").onclick = reset;
+reset();
+</script>
+</html>
