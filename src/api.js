@@ -1,3 +1,6 @@
+export function stampRequest(entry, source) {
+  return { method: "POST", body: JSON.stringify({ ...entry, sourceId: source.id }) };
+}
 export async function api(connection, route, options = {}) {
   const headers = {
     ...(connection?.token

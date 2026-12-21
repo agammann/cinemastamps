@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { newReview, uid, validStamp } from "../shared/model.mjs";
-import { api } from "./api";
+import { api, stampRequest } from "./api";
 const STORAGE = "cinemastamps.review.v1";
 function readReview() {
   try {
@@ -118,7 +118,7 @@ export default function useReview() {
     const entry = { id: uid(), kind, time, note: "" };
     return mutate(
       "/stamps",
-      { method: "POST", body: JSON.stringify(entry) },
+      stampRequest(entry, review.source),
       (old) => ({ ...old, stamps: [...old.stamps, entry] }),
     );
   };
@@ -172,10 +172,7 @@ export default function useReview() {
         body: form,
       });
       for (const entry of current.current.stamps)
-        await api(next, "/stamps", {
-          method: "POST",
-          body: JSON.stringify(entry),
-        });
+        await api(next, "/stamps", stampRequest(entry, uploaded.source));
       // A new session has its own revision sequence; replace the old session.
       setReview({ ...uploaded, stamps: current.current.stamps });
     } else setReview(response.review);

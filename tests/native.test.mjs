@@ -5,6 +5,7 @@ import {mkdtempSync, mkdirSync, rmSync, readFileSync} from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {createApp} from '../server/app.mjs';
+import {stampRequest} from '../src/api.js';
 
 test('native pairing is private and stale source stamps are rejected', async () => {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'cinema-native-'));
@@ -22,7 +23,7 @@ test('native pairing is private and stale source stamps are rejected', async () 
     assert.equal(pair.url, `http://localhost:4320/?companion=1#token=${token}`);
     assert.match(pair.qr, /^data:image\/png;base64,/);
     assert.equal((await fetch(base + '/api/native/media?source=old', {headers})).status, 409);
-    assert.equal((await fetch(base + '/api/stamps', {headers, method: 'POST', body: JSON.stringify({id: 'stale', kind: 'great', time: 1, note: '', sourceId: 'old'})})).status, 409);
+    assert.equal((await fetch(base + '/api/stamps', {headers, ...stampRequest({id: 'stale', kind: 'great', time: 1, note: ''}, {id: 'old'})})).status, 409);
     assert.equal((await (await fetch(base + '/api/session', {headers})).json()).stamps.length, 0);
   } finally {await new Promise(resolve => server.close(resolve)); rmSync(dir, {recursive: true, force: true});}
 });
