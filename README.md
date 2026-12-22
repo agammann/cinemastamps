@@ -8,7 +8,8 @@ A screening room for Fire TV. Watch your own rough cut, stamp **Great moment**, 
 
 Created by agammann.
 
-- **Browser and phone companion** — **[Download browser source v0.2.3](https://github.com/agammann/cinemastamps/releases/download/v0.2.3/Cinemastamps-0.2.3-browser-source.zip)** · [SHA-256 checksums](https://github.com/agammann/cinemastamps/releases/download/v0.2.3/SHA256SUMS-0.2.3.txt). [Run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
+- **Browser and phone companion** — **[Download browser source v0.2.4](https://github.com/agammann/cinemastamps/releases/download/v0.2.4/Cinemastamps-0.2.4-browser-source.zip)** · [SHA-256 checksums](https://github.com/agammann/cinemastamps/releases/download/v0.2.4/SHA256SUMS-0.2.4.txt). [Run on a computer](#run-on-a-computer) with Node.js and pnpm. Open <http://127.0.0.1:4318>, play the bundled trailer and press **1**. Look for **Great moment** at that timestamp in Review. No TV, pairing or upload is required.
+- **Android and Fire OS** — [Download the signed APK](https://github.com/agammann/cinemastamps/releases/download/v0.2.4/Cinemastamps-Android-0.2.4.apk) and [its checksum](https://github.com/agammann/cinemastamps/releases/download/v0.2.4/SHA256SUMS-0.2.4.txt). Install over 0.1.1. If you still use the 0.1.0 preview, [export your reviews before reinstalling](https://github.com/agammann/cinemastamps/releases/tag/v0.1.1).
 - **Fire TV (Vega)** — [Run the Vega demo](#run-the-vega-demo) with the Docker companion and native package. The Vega Virtual Device reaches the companion at `http://10.0.2.2:8091`. For a physical TV, follow the LAN setup in that section.
 
 **[Watch the 1:58 native Vega demonstration](https://www.youtube.com/watch?v=EfczFnhj0PA)** · [Download native Fire TV Vega packages v0.2.2](https://github.com/agammann/cinemastamps/releases/tag/v0.2.2)
@@ -44,18 +45,18 @@ For a phone or physical TV, set `BIND_ADDRESS` to your computer's LAN address an
 
 ## Run on a computer
 
-Version 0.2.3 is a source-only release for the browser and phone companion. It fixes two browser issues in v0.2.2. Holding a stamp or play/pause key triggers it only once. Leaving Review shows all reactions and returning restores your filter.
+Version 0.2.4 includes the browser and phone companion source and a signed Android APK. A late stamp from a previous film can no longer appear in a new review. This release also includes the keyboard and filter fixes from 0.2.3.
 
 Use Node.js 22.12+ and pnpm 11. Dependencies and versions are recorded in `pnpm-lock.yaml`.
 
 If pnpm is not installed, run `npm install -g pnpm@11` once.
 
-Save the release ZIP and checksum file together. Run `sha256sum -c SHA256SUMS-0.2.3.txt` in that folder and check that the ZIP reports `OK`. Extract the entire ZIP and open a terminal in `cinemastamps-<commit>`.
+Save the release ZIP and checksum file together. Run `sha256sum --ignore-missing -c SHA256SUMS-0.2.4.txt` in that folder and check that the ZIP reports `OK`. Extract the entire ZIP and open a terminal in `cinemastamps-<commit>`.
 
 Alternatively, clone the release tag.
 
 ```sh
-git clone --branch v0.2.3 https://github.com/agammann/cinemastamps.git
+git clone --branch v0.2.4 https://github.com/agammann/cinemastamps.git
 cd cinemastamps
 ```
 
@@ -146,6 +147,6 @@ Application source: MIT, copyright 2026 agammann. The bundled film, poster, and 
 
 ## Routine Android CI boundary
 
-`Verify Android` compiles and tests the existing Android wrapper on a hosted Ubuntu runner, checks the debug APK signature and bundled web assets against the production build, and retains the APK, asset hashes and runner/JDK evidence for 14 days. The existing workflow provisions its required Android platform with the SDK manager.
+`Verify Android` compiles and tests the existing Android wrapper on a hosted Ubuntu runner, checks the debug APK signature and verifies both debug and unsigned release assets against the production build. It retains the APKs, asset hashes and runner/JDK evidence for 14 days. The existing workflow provisions its required Android platform with the SDK manager.
 
 The workflow also installs the APK in a disposable API 30 Android emulator, disables its network access, and checks that the packaged WebView opens the screening room and pairing dialog. This is a bounded offline startup and dialog check. Mobile/TV navigation, Back/relaunch, media/audio, storage recovery and accessibility still need broader testing on a compatible disposable emulator/device. Native Vega packages require the separate Vega SDK and supported virtual device; an Android result does not establish Vega behavior. Physical Fire TV hardware performance must be measured before bundle optimization. Nothing in this lane publishes an APK or contacts a companion/provider.
