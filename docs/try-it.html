@@ -141,7 +141,8 @@ textarea{width:100%;margin:14px 0;resize:vertical}
  </section>
  <aside>
   <div class="row"><h2>Review</h2><span id="count"></span></div>
-  <p class="sub">Choose a stamp to revisit its time.</p>
+  <p class="sub">Choose a timestamped stamp to pause and revisit its exact moment. Add notes, then export your review as JSON.</p>
+  <button id="exportReview">Export review JSON</button>
   <div id="list"></div>
  </aside>
 </main>
@@ -224,6 +225,7 @@ function toggle() {
 }
 function render(message, reveal = false) {
   $("feedback").textContent = message;
+  $("exportReview").disabled = !stamps.length;
   $("count").textContent = stamps.length + (stamps.length === 1 ? " stamp" : " stamps");
   $("pins").replaceChildren();
   $("list").replaceChildren();
@@ -323,6 +325,13 @@ function reset() {
   selected = stamps[0];
   render("Seek to a moment, then choose a reaction.", true);
 }
+$("exportReview").onclick = () => {
+  const payload = {title:"Tide study", simulated:true, durationSeconds:36, stamps:ordered(stamps).map(s=>({timeSeconds:s.time,kind:s.kind,note:s.note}))};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+"\n"],{type:"application/json"}));
+  const link=element("a", ""); link.href=url; link.download="cinemastamps-practice-review.json";
+  document.body.append(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $("feedback").textContent="Exported "+stamps.length+(stamps.length===1?" stamp":" stamps")+" from the fictional review.";
+};
 $("reset").onclick = reset;
 reset();
 </script>
