@@ -52,7 +52,7 @@
     "babel-jest": "^30.5.2",
     "braces": "file:vendor/braces",
     "eslint": "^10.15.0",
-    "eslint-plugin-jest": "^29.17.0",
+    "eslint-plugin-jest": "^29.17.5",
     "glob": "file:vendor/glob-compat",
     "jest": "^30.5.2",
     "jsonc-eslint-parser": "^3.3.1",
