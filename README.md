@@ -84,18 +84,19 @@ Phone uploads support MP4 and WebM up to **250 MB**. H.264 video with AAC audio 
 
 ## Build and install on Fire OS
 
-The Android project uses Java, Gradle 9.9.2, Android Gradle Plugin 9.5.2, compile SDK 37, target SDK 35, and minimum API 25. Use JDK 21 and an updated WebView. This is an APK for Fire OS; it is not a Vega OS package.
+The Android project uses Java, Gradle 9.9.2, Android Gradle Plugin 9.5.3, compile SDK 37, target SDK 35, and minimum API 25. Use JDK 21 and an updated WebView. Run the following commands from the repository root to build the Fire OS APK.
 
 ```sh
 pnpm build
 pnpm android:sync
 cd android
 ./gradlew assembleDebug
+cd ..
 ```
 
 On Windows use `gradlew.bat`. Set `ANDROID_HOME` to the Android SDK and `JAVA_HOME` to a compatible JDK, or use Android Studio. Install Android SDK Platform 37 (SDK Manager package `platforms;android-37.0`) and the build tools required by the Android Gradle Plugin if needed.
 
-The APK is `android/app/build/outputs/apk/debug/app-debug.apk`.
+Run the install commands from the repository root. Replace `FIRE_TV_IP` with your Fire TV's IP address.
 
 ```sh
 adb connect FIRE_TV_IP:5555
