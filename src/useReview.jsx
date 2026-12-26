@@ -1,10 +1,19 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { newReview, uid, validStamp } from "../shared/model.mjs";
 import { api, stampRequest } from "./api";
-const STORAGE = "cinemastamps.review.v1";
-function readReview() {
+import { openReviewStorage, ReviewConflict } from "./reviewStorage.mjs";
+const STORAGE_ERROR =
+  "Storage is full. Export this review before closing the app.";
+function readStorage() {
   try {
-    const value = JSON.parse(localStorage.getItem(STORAGE));
+    return openReviewStorage(localStorage);
+  } catch {
+    return null;
+  }
+}
+function readReview(raw) {
+  try {
+    const value = JSON.parse(raw);
     if (
       value?.version === 1 &&
       Array.isArray(value.stamps) &&
@@ -27,7 +36,8 @@ function readConnection() {
   }
 }
 export default function useReview() {
-  const [review, setReview] = useState(readReview);
+  const [storage] = useState(readStorage);
+  const [review, setReview] = useState(() => readReview(storage?.initial));
   const [connection, setConnection] = useState(readConnection);
   const [error, setError] = useState("");
   const [online, setOnline] = useState(false);
@@ -37,12 +47,13 @@ export default function useReview() {
   const [pending, setPending] = useState(0);
   const pendingRef = useRef(0);
   useEffect(() => {
+    if (!storage) return setError(STORAGE_ERROR);
     try {
-      localStorage.setItem(STORAGE, JSON.stringify(review));
-    } catch {
-      setError("Storage is full. Export this review before closing the app.");
+      storage.save(review, Boolean(connection));
+    } catch (e) {
+      setError(e instanceof ReviewConflict ? e.message : STORAGE_ERROR);
     }
-  }, [review]);
+  }, [review, storage, connection]);
   useEffect(() => {
     try {
       if (connection)
@@ -86,6 +97,13 @@ export default function useReview() {
   const mutate = useCallback(
     (route, options, localUpdate) => {
       if (!connection) {
+        // Reject before NoteDialog closes. The effect checks again at write time.
+        try {
+          storage?.check();
+        } catch (e) {
+          setError(e.message);
+          return Promise.reject(e);
+        }
         setReview(localUpdate);
         return Promise.resolve();
       }
@@ -112,7 +130,7 @@ export default function useReview() {
       queue.current = task;
       return task;
     },
-    [connection, adopt],
+    [connection, adopt, storage],
   );
   const stamp = (kind, time) => {
     const entry = { id: uid(), kind, time, note: "" };
@@ -144,6 +162,7 @@ export default function useReview() {
         () => newReview(next),
       );
     else {
+      if (!connection) storage?.check();
       setConnection(null);
       setOnline(false);
       setReview(newReview(next));
