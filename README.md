@@ -45,6 +45,8 @@ For a phone or physical TV, set `BIND_ADDRESS` to your computer's LAN address an
 
 ## Run on a computer
 
+The 0.2.5 development build protects local edits when another tab saves a review. The links above stay on 0.2.4 until the signed release is available.
+
 Version 0.2.4 includes the browser and phone companion source and a signed Android APK. A late stamp from a previous film can no longer appear in a new review. This release also includes the keyboard and filter fixes from 0.2.3.
 
 Use Node.js 22.13+ and pnpm 11. Dependencies and versions are recorded in `pnpm-lock.yaml`.
